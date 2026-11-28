@@ -161,6 +161,15 @@ grpcio の wheel は c-ares を同梱しており、その版が古く脆弱性�
 修正版は 1.34.9）ため、2026-11 に Dockerfile から外した。gRPC を使う機能を足すときは、
 同梱 c-ares の版を確かめてから入れること。
 
+### pip は両イメージとも最初に上げる
+
+ベースイメージ同梱の pip は、内部に抱える urllib3 / msgpack（`pip/_vendor`）が古いことがある
+（python:3.15.2-slim では urllib3 2.7.0 / msgpack 1.1.2 で、HIGH が計 5 件）。両 Dockerfile とも
+パッケージを入れる前に `pip3 install --upgrade pip` を実行する。
+
+なお docker scout は `pip/_vendor` の setuptools 70.3.0 を CVE-2025-47273 で報告し続ける（pip 26.3 でも同じ）。
+pip が同梱するのは `pkg_resources` だけで、脆弱な `setuptools.package_index` は含まないため対応不要。
+
 ### シークレットファイルの扱い
 
 `*_tmpl.*` を参考に以下のファイルをデプロイ先に直接配置する：
