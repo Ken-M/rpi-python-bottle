@@ -23,13 +23,13 @@ Raspberry Pi 5 上で稼働する**電力計測・スマートホーム連携サ
 ├── README.md                   # 旧メモ（Python 3.5 時代。現在は本ファイルを参照）
 ├── .gitignore
 ├── app_measure/                # 電力計測・GCP 送信サービス
-│   ├── Dockerfile              # python:3.15.2-slim ベース
+│   ├── Dockerfile              # python:3.15.3-slim ベース
 │   ├── get-power.py            # メインループ（スマートメーター通信・Redis 書き込み）
 │   ├── echonet.py              # ECHONET Lite コマンド定数（GET_NOW_POWER, GET_LATEST30）
 │   ├── gcp_environment_tmpl.py # GCP 設定テンプレート → gcp_environment.py を Pi 上に配置
 │   └── secret_tmpl.py          # 認証情報テンプレート → secret.py を Pi 上に配置
 ├── my_flask_app/               # ホームダッシュボード Flask アプリ
-│   ├── Dockerfile              # python:3.15.2-slim ベース
+│   ├── Dockerfile              # python:3.15.3-slim ベース
 │   ├── my_flask_app.py         # Flask 本体（Redis 読み取り・表示モデル組み立て）
 │   ├── templates/
 │   │   └── dashboard.html      # ダッシュボードの HTML / CSS / JS（Jinja2 テンプレート）
@@ -132,9 +132,9 @@ docker compose up -d
 
 ## 開発上の注意点
 
-### app_measure: ベースイメージ（python:3.15.2-slim）
+### app_measure: ベースイメージ（python:3.15.3-slim）
 
-- ベースイメージは `python:3.15.2-slim`（my_flask_app と共通）
+- ベースイメージは `python:3.15.3-slim`（my_flask_app と共通）
 - 以前は `debian:trixie` 上で Python をソースコンパイルしていた（30〜60 分）が、
   公式 slim イメージへ移行済み。ソースビルドに戻さないこと
 - ビルドは毎回クリーンビルド（`--no-cache`、意図的）。数分で完了する
@@ -169,6 +169,9 @@ grpcio の wheel は c-ares を同梱しており、その版が古く脆弱性�
 
 なお docker scout は `pip/_vendor` の setuptools 70.3.0 を CVE-2025-47273 で報告し続ける（pip 26.3 でも同じ）。
 pip が同梱するのは `pkg_resources` だけで、脆弱な `setuptools.package_index` は含まないため対応不要。
+
+同じく perl の CVE-2026-148636（2026-12 時点）も対応不要。perl 付属の `CPAN::Meta::YAML` が空白の多い値の
+読み込みに時間がかかるというもので、Debian は軽微として trixie に修正版を出していない。両アプリとも perl を使わない。
 
 ### シークレットファイルの扱い
 
