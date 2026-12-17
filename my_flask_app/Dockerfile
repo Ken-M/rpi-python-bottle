@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.28
-FROM python:3.15.2-slim
+FROM python:3.15.3-slim
 
 USER root
 RUN apt-get update && \
